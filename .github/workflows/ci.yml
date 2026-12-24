@@ -1,0 +1,69 @@
+name: Aether CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Tests
+        run: cargo test --all-features
+      - name: Release build
+        run: cargo build --release
+      - name: SBOM
+        if: matrix.os == 'ubuntu-latest'
+        run: scripts/generate-sbom.sh
+      - name: Build provenance
+        if: matrix.os == 'ubuntu-latest'
+        run: scripts/build-provenance.sh
+      - name: Upload release metadata
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-release-metadata
+          path: |
+            target/aether-sbom.json
+            target/aether-provenance.json
+      - name: Package release bundle
+        if: matrix.os == 'ubuntu-latest'
+        run: scripts/package-release.sh
+      - name: Upload release bundle
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-release-bundle
+          path: target/aether-release.tar.gz
+
+  dependency-security:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install scanners
+        run: cargo install cargo-audit cargo-deny --locked
+      - name: Audit advisories
+        run: cargo audit
+      - name: Check licenses, bans, and sources
+        run: cargo deny check advisories licenses bans sources

@@ -1,0 +1,3100 @@
+# Project Aether
+
+## Comprehensive Product Requirements Document
+
+**Product name:** Project Aether
+**CLI command:** `aeth`
+**Product category:** Local terminal automation and capability orchestration runtime
+**Document version:** 1.0
+**Product stage:** Pre-alpha specification
+**Target release:** Public technical preview
+**Primary implementation language:** Rust
+**Default execution model:** Local, deterministic, permission-controlled
+**Cloud dependency:** None
+**External AI API dependency:** None
+**Optional intelligence:** On-device local models only
+**Supported platforms:** Windows 11, Linux x86_64/ARM64, macOS Apple Silicon/Intel
+**Document status:** Product and engineering baseline
+
+---
+
+# 1. Executive Summary
+
+Project Aether is a local-first terminal automation platform that allows users to perform complex computer tasks through natural-language instructions, deterministic CLI commands, reusable workflows, and application-specific capability packs.
+
+Aether is not limited to software development. It is intended to operate across the primary tasks users perform in terminals, including:
+
+* File and folder management
+* Software development
+* Git operations
+* Process and service management
+* System diagnostics
+* Data processing
+* Database operations
+* Document manipulation
+* Image, audio, and video processing
+* Container management
+* Network diagnostics
+* Application automation
+* Local scheduling and recurring workflows
+* Backup, archival, and recovery
+* Local search and workspace indexing
+
+Aether must execute all reasoning, planning, indexing, validation, logging, and command execution on the user’s machine. It must not require cloud AI services, external API keys, online accounts, telemetry, or remote source-code transmission.
+
+The platform will be built around a deterministic core consisting of:
+
+1. A typed capability registry
+2. A workflow compiler and task-graph runtime
+3. A capability-based policy engine
+4. A transactional mutation and rollback system
+5. A sandboxed worker runtime
+6. A cross-platform process and pseudoterminal layer
+7. A local audit and provenance system
+8. A deterministic command and workflow language
+9. Optional on-device language-model interpretation
+10. Extensible native and WebAssembly capability packs
+
+The local model, when enabled, will not directly execute shell commands. It may only propose typed tasks using capabilities registered with the deterministic runtime. The policy engine and transaction system remain authoritative regardless of how the task was created.
+
+---
+
+# 2. Product Vision
+
+## 2.1 Vision statement
+
+> Aether turns the terminal into a private, reversible, explainable, and universal local automation environment.
+
+A user should be able to express an outcome such as:
+
+> “Find duplicate photos, keep the highest-resolution copy of each, move the rest into a review folder, and show how much space I could recover.”
+
+Aether should transform this request into a typed, inspectable workflow, calculate its impact, request any necessary approval, execute it locally, verify the result, and provide a complete undo path.
+
+## 2.2 Product positioning
+
+Aether combines aspects of:
+
+* A command shell
+* A task runner
+* A local automation platform
+* A coding agent
+* A system administration assistant
+* A workflow engine
+* A file organizer
+* A media batch processor
+* A local search engine
+* A container and development environment manager
+
+Aether is not intended to replace Bash, PowerShell, Zsh, CMD, or existing command-line utilities. It will orchestrate them safely while also providing native capabilities for common operations.
+
+## 2.3 Core value proposition
+
+Aether must provide:
+
+* Complete local ownership
+* No cloud model requirement
+* No external AI API calls
+* No source-code or file transmission
+* Reversible operations
+* Typed and validated task execution
+* Cross-platform workflows
+* Inspectable plans
+* Fine-grained permissions
+* Reusable automation
+* Optional natural-language interaction
+* Deterministic operation without any model
+* Extensibility without granting unrestricted host access
+
+---
+
+# 3. Problem Statement
+
+Terminal users currently rely on fragmented tools, shell commands, scripts, package-specific CLIs, coding agents, system utilities, and automation platforms.
+
+This creates several problems:
+
+1. Users must memorize command syntax for many applications.
+2. Similar workflows require different commands across operating systems.
+3. Shell scripts are often difficult to validate, recover, or undo.
+4. General AI coding agents focus primarily on source-code tasks.
+5. Cloud-based assistants may transmit sensitive files or code.
+6. Raw model-generated shell commands can be unsafe.
+7. Traditional terminal commands rarely provide transaction history.
+8. Multi-step tasks are difficult to resume after interruption.
+9. Application-specific CLIs expose inconsistent interfaces.
+10. Users lack a universal permission model across terminal tools.
+11. Existing automation tools often require servers, accounts, APIs, or hosted infrastructure.
+12. Most systems cannot clearly explain exactly what changed and why.
+
+Aether addresses these limitations through a universal local capability runtime rather than unrestricted shell generation.
+
+---
+
+# 4. Product Goals
+
+## 4.1 Primary goals
+
+Aether must:
+
+1. Support common terminal-based workflows beyond software development.
+2. Run completely on the user’s local machine.
+3. Function without any language model.
+4. Optionally use local models for intent interpretation and planning.
+5. Never require cloud AI services.
+6. Execute typed capabilities rather than arbitrary shell text by default.
+7. Preview the impact of mutating tasks.
+8. Make supported operations reversible.
+9. Provide durable crash recovery.
+10. Support Windows, Linux, and macOS.
+11. Provide both traditional CLI commands and natural-language commands.
+12. Allow users to create reusable declarative workflows.
+13. Support safe extensions through native and WebAssembly capability packs.
+14. Maintain a complete local audit trail.
+15. Provide strong isolation for executed processes.
+16. Detect and integrate with locally installed applications.
+17. Work in interactive terminals and noninteractive scripts.
+18. Support offline environments.
+19. Remain useful on standard consumer hardware.
+20. Provide predictable behavior suitable for automation and local CI.
+
+## 4.2 Secondary goals
+
+Aether should:
+
+* Provide a polished terminal user interface
+* Support local voice transcription through optional models
+* Support local screenshot and image understanding
+* Generate local reports
+* Support task templates
+* Support team-distributed offline capability packs
+* Provide machine-readable output
+* Support scheduled local workflows
+* Provide contextual recommendations without automatically executing them
+* Offer project-specific policies
+* Integrate with local editors and development environments
+
+---
+
+# 5. Non-Goals
+
+Aether version 1 will not:
+
+1. Provide a hosted SaaS control plane.
+2. Require an Aether account.
+3. synchronize user data through an Aether cloud.
+4. Execute unrestricted model-generated shell commands by default.
+5. Guarantee identical kernel-level sandboxing across every operating system.
+6. Replace operating-system security boundaries.
+7. Automatically install missing software without permission.
+8. Silently elevate privileges.
+9. Automatically expose credentials to capability packs.
+10. Guarantee that every operation can be reversed.
+11. Fully automate high-risk or irreversible system actions.
+12. Replace professional backup systems.
+13. Replace enterprise endpoint-management software.
+14. Make semantic judgments that cannot be deterministically verified while running in deterministic-only mode.
+15. Support arbitrary desktop GUI automation in the initial release.
+16. Guarantee full compatibility with every shell or terminal emulator.
+17. Automatically merge code changes based only on successful compilation.
+18. Execute financial transactions, send external communications, or perform other irreversible external actions without explicit approval.
+
+---
+
+# 6. Product Principles
+
+## 6.1 Local by default
+
+All task planning, indexing, execution, logging, and storage must occur locally.
+
+## 6.2 Deterministic core
+
+Every operation must ultimately resolve to typed capabilities with explicit inputs, permissions, validation rules, and verification steps.
+
+## 6.3 Models are optional
+
+The platform must remain usable without an AI model. A local model may improve natural-language interpretation but must not become a security authority.
+
+## 6.4 Least privilege
+
+Every task must receive only the filesystem paths, network access, environment variables, credentials, and system capabilities it requires.
+
+## 6.5 Preview before mutation
+
+Aether should calculate and display expected effects before executing a mutating task.
+
+## 6.6 Reversible where possible
+
+Destructive operations should use quarantine, snapshots, journals, or compensating actions.
+
+## 6.7 Explainability
+
+Users must be able to inspect:
+
+* The interpreted goal
+* The generated plan
+* The selected capabilities
+* Permission decisions
+* Commands and applications used
+* Files affected
+* Verification results
+* Rollback strategy
+
+## 6.8 Cross-platform intent
+
+Workflows should express intent rather than platform-specific commands whenever possible.
+
+## 6.9 No silent installation
+
+Missing dependencies must be reported. Installation requires explicit approval and appropriate network policy.
+
+## 6.10 Safe failure
+
+A failed worker, command, transformation, validation, or plugin must not crash the supervisor or corrupt committed state.
+
+---
+
+# 7. Target Users
+
+## 7.1 General terminal users
+
+Users who want to perform file, media, data, archive, and system tasks without memorizing commands.
+
+## 7.2 Software developers
+
+Users who need repository search, refactoring, testing, Git workflows, diagnostics, and local code automation.
+
+## 7.3 System administrators
+
+Users who need process inspection, service management, logs, ports, resources, and network diagnostics.
+
+## 7.4 Data analysts
+
+Users who need to transform CSV, JSON, XML, YAML, spreadsheets, and local databases.
+
+## 7.5 Media professionals
+
+Users who need batch image, audio, and video inspection, conversion, metadata management, and compression.
+
+## 7.6 Privacy-sensitive users
+
+Users working with source code, legal documents, medical information, internal company material, or other confidential data.
+
+## 7.7 Automation authors
+
+Users who want to create reusable local workflows without maintaining complex shell scripts.
+
+## 7.8 IT and engineering teams
+
+Teams that want standardized, versioned, permission-controlled workflows distributed as offline packages.
+
+---
+
+# 8. Representative Use Cases
+
+## 8.1 Filesystem
+
+* Organize a Downloads directory by type and date.
+* Find duplicate files without deleting them.
+* Locate files larger than a specified size.
+* Rename photos using creation timestamps.
+* Compare two directories.
+* Create an incremental backup.
+* Verify that a copied directory matches the source.
+* Quarantine old temporary files.
+* Restore an earlier Aether transaction.
+
+## 8.2 Development
+
+* Create a project from a template.
+* Search a repository by symbol or structural query.
+* Run tests and summarize failures.
+* Apply a known deterministic refactoring.
+* Review a Git diff.
+* Create a checkpoint before changes.
+* Diagnose a failed build.
+* Run multiple repair strategies in isolated worktrees.
+* Generate a dependency or code graph.
+* Find dead code or missing error handling.
+
+## 8.3 System administration
+
+* Find the process using a port.
+* Show the applications using the most memory.
+* Inspect failed services.
+* Find large directories.
+* Clean temporary files safely.
+* Restart an approved service.
+* Analyze local system logs.
+* Inspect startup applications.
+* Check disk and memory pressure.
+
+## 8.4 Data processing
+
+* Combine CSV files.
+* Remove duplicate records.
+* Convert JSON to CSV.
+* Validate a configuration directory.
+* Query a local SQLite database.
+* Generate a summary report.
+* Detect malformed rows.
+* Compare two datasets.
+
+## 8.5 Documents
+
+* Merge PDF files.
+* Split or rotate PDF pages.
+* Extract text from documents.
+* Search a document collection.
+* Convert supported documents to PDF.
+* Compress PDFs.
+* Extract document metadata.
+* Apply local OCR through an optional capability.
+
+## 8.6 Media
+
+* Convert PNG images to WebP.
+* Strip image metadata.
+* Resize a photo collection.
+* Compress videos.
+* Extract audio from video.
+* Convert audio formats.
+* Inspect codecs and dimensions.
+* Transcribe audio using a local model.
+* Verify that converted media remains readable.
+
+## 8.7 Containers
+
+* Start a local application stack.
+* Show unhealthy containers.
+* Inspect container logs.
+* Back up a volume.
+* Clean unused images after preview.
+* Explain why a container restarts.
+* Compare running containers with a Compose definition.
+
+## 8.8 Network diagnostics
+
+* Inspect listening ports.
+* Test DNS resolution.
+* Check local connectivity.
+* Show active connections.
+* Detect which process owns a connection.
+* Scan an explicitly approved local subnet.
+* Test a local development server.
+
+## 8.9 Application automation
+
+* Open a path in an installed editor.
+* Render a Blender project through its CLI.
+* Export a document using a local office suite.
+* Run a local database migration utility.
+* Invoke a project-specific executable.
+* Batch-process files using installed applications.
+
+---
+
+# 9. Product Modes
+
+## 9.1 Deterministic command mode
+
+Users invoke explicit typed commands:
+
+```bash
+aeth file duplicates ~/Downloads
+aeth process port 3000
+aeth media convert "*.png" --to webp
+aeth data combine "*.csv" --output merged.csv
+```
+
+This mode must not require a model.
+
+## 9.2 Deterministic workflow mode
+
+Users run declarative workflows:
+
+```bash
+aeth workflow run organize-downloads.aeth.toml
+```
+
+## 9.3 Natural-language assist mode
+
+Users provide a natural-language request:
+
+```bash
+aeth do "Find duplicate photos and prepare the extra copies for review."
+```
+
+A deterministic grammar or optional local model translates the request into a typed task graph.
+
+The task must be shown before mutation.
+
+## 9.4 Ask mode
+
+A read-only mode for explanation and inspection:
+
+```bash
+aeth ask "What is using the most disk space?"
+```
+
+Ask mode must not mutate the system.
+
+## 9.5 Automated workflow mode
+
+Previously approved workflows may run without per-step prompts within granted policy boundaries:
+
+```bash
+aeth run weekly-cleanup
+```
+
+## 9.6 Dry-run mode
+
+```bash
+aeth run weekly-cleanup --dry-run
+```
+
+Dry-run must resolve targets and estimate impact without performing mutations.
+
+## 9.7 Strict offline mode
+
+```bash
+aeth --offline do "Diagnose this project."
+```
+
+This mode must block all network operations, including local network operations unless loopback is separately allowed.
+
+## 9.8 Local-AI-only mode
+
+```bash
+aeth --local-ai do "Summarize these test failures."
+```
+
+This mode permits local models but prohibits cloud AI endpoints.
+
+---
+
+# 10. High-Level Architecture
+
+```text
+┌─────────────────────────────────────────────────────┐
+│                    CLI / TUI                        │
+│ Commands │ Natural Language │ Workflows │ Reports   │
+├─────────────────────────────────────────────────────┤
+│                 Intent Frontend                     │
+│ Deterministic Parser │ Optional Local Model Router  │
+├─────────────────────────────────────────────────────┤
+│              Workflow Compiler                      │
+│ Task Graph │ Dependencies │ Retry │ Resume │ Cancel │
+├─────────────────────────────────────────────────────┤
+│          Policy, Risk, and Approval Engine           │
+│ Permissions │ Paths │ Network │ Secrets │ Elevation │
+├─────────────────────────────────────────────────────┤
+│            Universal Capability Registry            │
+│ Files │ System │ Data │ Media │ Dev │ Containers    │
+├─────────────────────────────────────────────────────┤
+│        Transaction and Verification Runtime         │
+│ Preview │ Journal │ Commit │ Rollback │ Undo         │
+├─────────────────────────────────────────────────────┤
+│             Worker Execution Runtime                │
+│ Sandbox │ PTY │ Processes │ Signals │ Resource Caps │
+├─────────────────────────────────────────────────────┤
+│             Platform Abstraction Layer              │
+│ Windows │ Linux │ macOS                             │
+├─────────────────────────────────────────────────────┤
+│               Local Storage Layer                   │
+│ SQLite │ Search Index │ Cache │ Audit │ Quarantine  │
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+# 11. Functional Requirements
+
+# Module 1: CLI, TUI, and Interaction
+
+## FR-1.1
+
+The product must expose a stable command-line interface through the `aeth` executable.
+
+## FR-1.2
+
+The CLI must support:
+
+* Human-readable output
+* JSON output
+* JSON Lines output
+* Quiet mode
+* Verbose mode
+* Noninteractive mode
+* Color disablement
+* Shell completion
+* Exit codes suitable for scripts
+
+## FR-1.3
+
+The product must provide an optional terminal user interface with panes for:
+
+* Current request
+* Task plan
+* Step status
+* Logs
+* Resource usage
+* Affected files
+* Proposed changes
+* Permission prompts
+* Verification results
+* Undo information
+
+## FR-1.4
+
+The TUI must support keyboard navigation without requiring a mouse.
+
+## FR-1.5
+
+The CLI must support cancellation through `Ctrl+C`.
+
+## FR-1.6
+
+Cancellation must trigger graceful task interruption and transaction recovery.
+
+## FR-1.7
+
+The CLI must support interactive and noninteractive approval modes.
+
+## FR-1.8
+
+Users must be able to inspect the current context, active policies, available capabilities, and task history.
+
+## FR-1.9
+
+The system must provide commands including:
+
+```text
+aeth ask
+aeth do
+aeth plan
+aeth run
+aeth workflow
+aeth capability
+aeth policy
+aeth task
+aeth history
+aeth explain
+aeth undo
+aeth redo
+aeth inspect
+aeth doctor
+aeth model
+aeth plugin
+aeth config
+```
+
+---
+
+# Module 2: Intent Parsing and Planning
+
+## FR-2.1
+
+Aether must support deterministic parsing of explicit commands without loading a model.
+
+## FR-2.2
+
+Aether must provide a structured local command grammar for common requests.
+
+## FR-2.3
+
+The optional local model frontend must produce only schema-constrained task specifications.
+
+## FR-2.4
+
+The model must not directly execute shell commands.
+
+## FR-2.5
+
+Every generated task must be validated against the capability registry.
+
+## FR-2.6
+
+Unsupported or ambiguous requests must produce a clarification requirement or a safe partial plan.
+
+## FR-2.7
+
+The planner must preserve explicit user constraints, including:
+
+* Do not delete
+* Preserve originals
+* No network access
+* Maximum affected files
+* Target directory
+* Output format
+* Time or resource limits
+* Approval requirements
+
+## FR-2.8
+
+The planner must not infer permission from the wording of a request.
+
+## FR-2.9
+
+Plans must be serializable, inspectable, and reproducible.
+
+## FR-2.10
+
+The planner must label assumptions explicitly.
+
+---
+
+# Module 3: Universal Capability Registry
+
+## FR-3.1
+
+All executable operations must be represented as registered capabilities.
+
+## FR-3.2
+
+Each capability must define:
+
+* Unique identifier
+* Version
+* Description
+* Supported platforms
+* Input schema
+* Output schema
+* Required permissions
+* Risk classification
+* Resource profile
+* Dependency requirements
+* Network requirements
+* Reversibility class
+* Verification strategy
+* Compensation strategy
+* Audit fields
+
+## FR-3.3
+
+Capabilities may be implemented as:
+
+* Native Rust modules
+* Managed subprocess adapters
+* WebAssembly components
+* Approved platform-specific adapters
+
+## FR-3.4
+
+Capabilities must validate all input before execution.
+
+## FR-3.5
+
+Capability identifiers must be stable and versioned.
+
+## FR-3.6
+
+The runtime must detect capability conflicts and incompatible versions.
+
+## FR-3.7
+
+Users must be able to enable or disable capabilities.
+
+## FR-3.8
+
+Policies must be able to allow or deny individual capabilities.
+
+## FR-3.9
+
+Capabilities must not inherit unrestricted access from the supervisor.
+
+## FR-3.10
+
+Missing dependencies must be reported without silent installation.
+
+---
+
+# Module 4: Workflow and Task-Graph Runtime
+
+## FR-4.1
+
+Aether must compile requests into directed task graphs.
+
+## FR-4.2
+
+Task graphs must support:
+
+* Sequential steps
+* Parallel steps
+* Dependencies
+* Conditions
+* Loops
+* Variables
+* Typed inputs
+* Typed outputs
+* Retry policies
+* Timeouts
+* Approval gates
+* Cancellation
+* Pause and resume
+* Checkpoints
+* Compensation steps
+* Failure branches
+
+## FR-4.3
+
+Each step must have a unique stable identifier.
+
+## FR-4.4
+
+Task state must be persisted durably.
+
+## FR-4.5
+
+Interrupted workflows must be resumable when safe.
+
+## FR-4.6
+
+Steps must declare whether they are idempotent.
+
+## FR-4.7
+
+The engine must prevent accidental duplication of non-idempotent steps during recovery.
+
+## FR-4.8
+
+Users must be able to save successful task graphs as workflows.
+
+## FR-4.9
+
+Workflow files must support parameterized inputs.
+
+## FR-4.10
+
+TOML and JSON must be supported as canonical workflow formats.
+
+## FR-4.11
+
+YAML may be supported as an optional import format.
+
+## FR-4.12
+
+Workflow schemas must be versioned.
+
+---
+
+# Module 5: Policy, Risk, and Approval Engine
+
+## FR-5.1
+
+Aether must implement capability-based authorization.
+
+## FR-5.2
+
+Permissions must include at least:
+
+```text
+filesystem.read
+filesystem.create
+filesystem.modify
+filesystem.move
+filesystem.delete
+
+process.inspect
+process.spawn
+process.signal
+process.terminate
+
+network.loopback
+network.lan
+network.internet
+
+service.inspect
+service.modify
+service.restart
+
+database.read
+database.write
+database.schema
+
+container.inspect
+container.execute
+container.modify
+container.delete
+
+package.inspect
+package.install
+package.remove
+
+system.inspect
+system.settings
+system.elevate
+
+credentials.use
+credentials.reveal
+```
+
+## FR-5.3
+
+Policy decisions must support:
+
+* Allow
+* Ask
+* Deny
+
+## FR-5.4
+
+Approvals may be scoped to:
+
+* One step
+* One task
+* One session
+* One capability
+* One path
+* One application
+* One workflow
+* A permanent local policy
+
+## FR-5.5
+
+The policy engine must support trusted and denied path lists.
+
+## FR-5.6
+
+The policy engine must resolve symbolic links before applying path rules.
+
+## FR-5.7
+
+The policy engine must support limits on:
+
+* Number of files
+* Number of processes
+* Bytes written
+* Bytes deleted
+* Runtime
+* Memory
+* CPU
+* Network destinations
+* Database rows affected
+
+## FR-5.8
+
+High-risk actions must require explicit approval.
+
+## FR-5.9
+
+Critical actions must never execute in unattended mode.
+
+## FR-5.10
+
+Privilege elevation must be treated as a separate permission.
+
+## FR-5.11
+
+Task content, filenames, logs, documents, and model output must never grant permissions.
+
+---
+
+# Module 6: Risk Classification
+
+## FR-6.1
+
+Every step must receive a calculated risk level.
+
+## FR-6.2
+
+Supported risk levels must include:
+
+* Informational
+* Low
+* Medium
+* High
+* Critical
+
+## FR-6.3
+
+Risk calculation must consider:
+
+* Capability type
+* Reversibility
+* Number of affected resources
+* Filesystem scope
+* Privilege level
+* Credential access
+* Network access
+* External side effects
+* User policy
+* Verification confidence
+
+## FR-6.4
+
+Critical actions include, but are not limited to:
+
+* Disk formatting
+* Boot configuration changes
+* Firewall replacement
+* Force-pushing shared Git history
+* Credential disclosure
+* Secure deletion
+* Large recursive deletion
+* Irreversible external transactions
+
+## FR-6.5
+
+Critical operations must require exact target enumeration and explicit confirmation.
+
+---
+
+# Module 7: Transaction, Journal, Undo, and Recovery
+
+## FR-7.1
+
+Every mutating task must receive a durable transaction identifier.
+
+## FR-7.2
+
+Transaction intent must be persisted before mutation begins.
+
+## FR-7.3
+
+Filesystem writes must use staged files, atomic replacement, copy-on-write strategies, snapshots, or equivalent safe mechanisms where available.
+
+## FR-7.4
+
+Supported operations must record before and after hashes.
+
+## FR-7.5
+
+A mutation must fail when the source changed after planning unless conflict resolution is explicitly enabled.
+
+## FR-7.6
+
+The transaction engine must support:
+
+* Prepare
+* Validate
+* Execute
+* Verify
+* Commit
+* Roll back
+* Compensate
+* Recover
+
+## FR-7.7
+
+Transactions must be classified as:
+
+* Reversible
+* Compensatable
+* Irreversible
+
+## FR-7.8
+
+Delete operations should use quarantine by default.
+
+## FR-7.9
+
+Quarantined files must preserve original metadata and path information.
+
+## FR-7.10
+
+Users must be able to inspect and restore quarantined files.
+
+## FR-7.11
+
+Undo and redo records must be durable across restarts.
+
+## FR-7.12
+
+The runtime must detect incomplete transactions during startup.
+
+## FR-7.13
+
+Incomplete transactions must be automatically recovered when safe or presented for user resolution.
+
+## FR-7.14
+
+The journal must be checksummed and versioned.
+
+## FR-7.15
+
+Disk-full and partial-write conditions must not leave a transaction falsely marked as committed.
+
+## FR-7.16
+
+Undo retention must be configurable.
+
+---
+
+# Module 8: Supervisor and Worker Architecture
+
+## FR-8.1
+
+Aether must use a supervisor and worker process architecture.
+
+## FR-8.2
+
+The supervisor must manage:
+
+* User interaction
+* Task state
+* Policy decisions
+* Capability registry
+* Transaction journal
+* Recovery
+* Worker lifecycle
+* Audit records
+
+## FR-8.3
+
+Workers must execute:
+
+* File mutations
+* Commands
+* Application adapters
+* Plugin components
+* Parsers requiring isolation
+* Verification steps
+
+## FR-8.4
+
+A worker crash must not crash the supervisor.
+
+## FR-8.5
+
+The supervisor must detect worker exit, timeout, deadlock, or resource-limit violation.
+
+## FR-8.6
+
+Workers must be ephemeral by default.
+
+## FR-8.7
+
+Workers must receive only task-scoped configuration, environment variables, paths, and credentials.
+
+## FR-8.8
+
+Supervisor-worker communication must use authenticated local IPC.
+
+## FR-8.9
+
+Unix domain sockets may be used on Unix platforms.
+
+## FR-8.10
+
+Named pipes may be used on Windows.
+
+## FR-8.11
+
+IPC messages must use versioned typed schemas.
+
+---
+
+# Module 9: Sandbox and Resource Isolation
+
+## FR-9.1
+
+Aether must provide best-available local process isolation on every supported platform.
+
+## FR-9.2
+
+Sandbox guarantees must be documented per platform.
+
+## FR-9.3
+
+Sandbox levels must include:
+
+* Level A: strong kernel-enforced isolation
+* Level B: restricted process and scoped resource access
+* Level C: policy checks and resource limits
+
+## FR-9.4
+
+Linux execution should support:
+
+* Namespaces
+* cgroups v2
+* Seccomp
+* `no_new_privs`
+* Capability dropping
+* Read-only mounts
+* Scoped bind mounts
+* Process-count limits
+* File-descriptor limits
+
+## FR-9.5
+
+Windows execution should support:
+
+* Job Objects
+* Restricted tokens
+* AppContainer where applicable
+* Resource limits
+* Child process control
+* Scoped filesystem access where available
+
+## FR-9.6
+
+macOS execution should support:
+
+* Sandboxed helper processes
+* Scoped filesystem access
+* Resource limits
+* Platform-supported process restrictions
+* Explicitly documented limitations
+
+## FR-9.7
+
+Resource profiles must be configurable rather than globally fixed.
+
+## FR-9.8
+
+Built-in resource profiles should include:
+
+* Inspect
+* Standard
+* Build
+* Media
+* Data
+* Container
+* Custom
+
+## FR-9.9
+
+Policy must limit the maximum resource profile allowed.
+
+## FR-9.10
+
+Worker output must have configurable size limits.
+
+---
+
+# Module 10: Process and PTY Runtime
+
+## FR-10.1
+
+Aether must support ordinary subprocess execution.
+
+## FR-10.2
+
+Aether must support pseudoterminal execution for interactive applications.
+
+## FR-10.3
+
+The PTY layer must support:
+
+* Input forwarding
+* Output streaming
+* Terminal resize
+* Signals
+* Raw mode
+* Attach and detach
+* Background jobs
+* Session termination
+* Output recording
+
+## FR-10.4
+
+Interactive secret prompts must not be stored in logs.
+
+## FR-10.5
+
+The runtime must distinguish stdout, stderr, structured events, and terminal control sequences where possible.
+
+## FR-10.6
+
+Long-running processes must be represented as managed jobs.
+
+## FR-10.7
+
+Users must be able to list, attach to, stop, and inspect managed jobs.
+
+---
+
+# Module 11: Environment and Secrets
+
+## FR-11.1
+
+Workers must not inherit the complete supervisor environment by default.
+
+## FR-11.2
+
+Environment variables must be passed through explicit allowlists.
+
+## FR-11.3
+
+Aether must provide a local credential broker.
+
+## FR-11.4
+
+Credentials must be scoped to approved capabilities and tasks.
+
+## FR-11.5
+
+Credentials must not appear in:
+
+* Command logs
+* Shell history
+* Audit exports
+* Error reports
+* Model prompts
+* Task descriptions
+
+## FR-11.6
+
+Known secret patterns must be redacted from output.
+
+## FR-11.7
+
+The audit log may record that a credential was used but must not record its value.
+
+## FR-11.8
+
+Plugins must not read unrelated environment variables.
+
+## FR-11.9
+
+Credential revelation must be distinct from credential use.
+
+---
+
+# Module 12: Network Policy
+
+## FR-12.1
+
+Network policy must be separate from local-model policy.
+
+## FR-12.2
+
+Supported network modes must include:
+
+* None
+* Loopback only
+* Local network
+* Approved hosts
+* Internet read
+* Internet full
+
+## FR-12.3
+
+Capabilities must declare required network access.
+
+## FR-12.4
+
+Network access must be denied by default in strict offline mode.
+
+## FR-12.5
+
+Network destinations must be shown in the impact preview when known.
+
+## FR-12.6
+
+Package installation, Git remotes, SSH, and downloads must require appropriate network permission.
+
+## FR-12.7
+
+No capability may contact an Aether-operated telemetry or analytics endpoint.
+
+---
+
+# Module 13: Filesystem and Archive Capability Pack
+
+## FR-13.1
+
+The filesystem pack must support:
+
+* Search
+* Copy
+* Move
+* Rename
+* Create
+* Compare
+* Hash
+* Deduplicate
+* Organize
+* Archive
+* Extract
+* Synchronize
+* Quarantine
+* Restore
+
+## FR-13.2
+
+Recursive actions must enumerate affected paths before high-risk mutations.
+
+## FR-13.3
+
+The runtime must protect against:
+
+* Path traversal
+* Symbolic-link escape
+* Junction escape
+* Mount-point escape
+* Case-insensitive collisions
+* Reserved filenames
+* Malicious filenames
+* Unexpected device files
+
+## FR-13.4
+
+File-copy verification must support content hashing.
+
+## FR-13.5
+
+Archive extraction must prevent archive path traversal.
+
+## FR-13.6
+
+Deduplication must default to reporting or quarantine rather than deletion.
+
+## FR-13.7
+
+File encoding and line-ending preservation must be supported for text modifications.
+
+---
+
+# Module 14: System and Process Capability Pack
+
+## FR-14.1
+
+The system pack must support:
+
+* Process listing
+* Resource inspection
+* Port ownership
+* Service inspection
+* Service restart
+* Disk usage
+* Memory inspection
+* Startup item inspection
+* Log inspection
+* Environment inspection
+* Scheduled task inspection
+
+## FR-14.2
+
+Process termination must require appropriate permission.
+
+## FR-14.3
+
+Service mutation must require elevated approval where necessary.
+
+## FR-14.4
+
+Aether must distinguish inspection from mutation.
+
+## FR-14.5
+
+System capabilities must use platform abstraction interfaces rather than model-generated platform commands.
+
+---
+
+# Module 15: Development Capability Pack
+
+## FR-15.1
+
+The development pack must provide source-code indexing for supported languages.
+
+## FR-15.2
+
+Initial language support should include:
+
+* TypeScript and JavaScript
+* Python
+* Go
+* Rust
+* Java
+
+## FR-15.3
+
+Tree-sitter parsers may be used for structural analysis.
+
+## FR-15.4
+
+The code graph must be represented as a directed property multigraph, not a DAG.
+
+## FR-15.5
+
+Graph node types may include:
+
+* File
+* Module
+* Symbol
+* Function
+* Class
+* Interface
+* Test
+* Package
+* Configuration
+* Command
+
+## FR-15.6
+
+Graph edges may include:
+
+* Imports
+* Defines
+* References
+* Calls
+* Implements
+* Extends
+* Tests
+* Configures
+* Generates
+* Depends on
+
+## FR-15.7
+
+Strongly connected components may be condensed into a DAG for specific analyses.
+
+## FR-15.8
+
+The development pack must support local Language Server Protocol integrations.
+
+## FR-15.9
+
+LSP dependencies must be treated as optional managed external tools unless bundled in a platform-specific distribution.
+
+## FR-15.10
+
+Code transformations must use typed transformation rules.
+
+## FR-15.11
+
+Every code transformation must include:
+
+* Source hash
+* Parser version
+* Target range
+* Transformation identifier
+* Preconditions
+* Expected postconditions
+* Reparse verification
+* Formatting validation
+* Overlap detection
+
+## FR-15.12
+
+The development pack must support format-preserving edits where possible.
+
+## FR-15.13
+
+The development pack must support structural queries.
+
+Example:
+
+```bash
+aeth dev find --type async-function --missing try-catch
+```
+
+## FR-15.14
+
+Compiler and test diagnostics should use structured adapters rather than regex-only parsing.
+
+## FR-15.15
+
+Repair rules must declare confidence.
+
+## FR-15.16
+
+Low-confidence repairs must be proposed rather than applied automatically.
+
+## FR-15.17
+
+Git worktrees may be used for isolated variations.
+
+## FR-15.18
+
+Worktree merge must require conflict analysis and post-merge verification.
+
+## FR-15.19
+
+Successful compilation alone must not authorize automatic merging.
+
+---
+
+# Module 16: Data and Database Capability Pack
+
+## FR-16.1
+
+The data pack must support:
+
+* CSV
+* JSON
+* JSON Lines
+* XML
+* TOML
+* YAML
+* Plain text
+* Local SQLite databases
+
+## FR-16.2
+
+Operations must include:
+
+* Filter
+* Sort
+* Join
+* Aggregate
+* Validate
+* Deduplicate
+* Convert
+* Compare
+* Summarize
+* Infer schema
+
+## FR-16.3
+
+Database mutation plans must preview:
+
+* Tables affected
+* Rows affected when estimable
+* Schema changes
+* Transaction boundaries
+* Rollback support
+
+## FR-16.4
+
+Database writes must use native database transactions where available.
+
+## FR-16.5
+
+Destructive schema operations must be classified as high risk.
+
+## FR-16.6
+
+Query output must support streaming for large datasets.
+
+---
+
+# Module 17: Document Capability Pack
+
+## FR-17.1
+
+The document pack should support:
+
+* PDF merge
+* PDF split
+* Page extraction
+* Rotation
+* Compression
+* Metadata inspection
+* Text extraction
+* Local search
+* Conversion through installed local applications
+* Optional local OCR
+
+## FR-17.2
+
+Document conversion must preserve originals unless explicitly requested otherwise.
+
+## FR-17.3
+
+Generated documents must be verified as readable.
+
+## FR-17.4
+
+OCR must run locally.
+
+## FR-17.5
+
+Encrypted or password-protected files must require explicit credential handling.
+
+---
+
+# Module 18: Media Capability Pack
+
+## FR-18.1
+
+The media pack should integrate with trusted local tools such as FFmpeg, ImageMagick, and ExifTool when installed.
+
+## FR-18.2
+
+Supported media operations should include:
+
+* Inspect
+* Convert
+* Resize
+* Compress
+* Transcode
+* Extract audio
+* Strip metadata
+* Generate thumbnails
+* Validate output
+* Batch process
+
+## FR-18.3
+
+Media transformations must preserve originals by default.
+
+## FR-18.4
+
+Verification may include:
+
+* Output exists
+* Output decodes
+* Duration matches
+* Dimensions match
+* Codec matches
+* File size target is satisfied
+* Metadata policy is satisfied
+
+## FR-18.5
+
+Batch media tasks must provide progress and partial-failure reporting.
+
+---
+
+# Module 19: Container Capability Pack
+
+## FR-19.1
+
+The container pack should support Docker and Podman adapters.
+
+## FR-19.2
+
+Supported operations should include:
+
+* List
+* Inspect
+* Start
+* Stop
+* Restart
+* View logs
+* Execute commands
+* Inspect health
+* Inspect networks
+* Inspect volumes
+* Preview cleanup
+* Back up volumes
+
+## FR-19.3
+
+Container deletion and volume deletion must be high-risk actions.
+
+## FR-19.4
+
+Aether must not assume Docker access is sandbox-equivalent.
+
+## FR-19.5
+
+Container capabilities must clearly report host-level implications.
+
+---
+
+# Module 20: Application Discovery and Adapters
+
+## FR-20.1
+
+Aether must discover supported installed applications.
+
+## FR-20.2
+
+Discovery records must include:
+
+* Executable path
+* Version
+* Source
+* File hash
+* Trust status
+* Supported capabilities
+* Required permissions
+* Network behavior
+* Elevation requirements
+
+## FR-20.3
+
+Users must be able to inspect the discovered application registry.
+
+## FR-20.4
+
+Executable path resolution must avoid untrusted path hijacking.
+
+## FR-20.5
+
+Aether should prefer explicitly configured or trusted executable paths.
+
+## FR-20.6
+
+Application adapters must be version-aware.
+
+## FR-20.7
+
+Unsupported versions must produce warnings or disable affected capabilities.
+
+---
+
+# Module 21: Local Intelligence
+
+## FR-21.1
+
+Local intelligence must be optional.
+
+## FR-21.2
+
+Aether must support a model-free deterministic mode.
+
+## FR-21.3
+
+Supported local model functions may include:
+
+* Intent classification
+* Task planning
+* Log summarization
+* Document summarization
+* Code explanation
+* Local semantic retrieval
+* Screenshot understanding
+* Speech transcription
+
+## FR-21.4
+
+Models must run on the user’s device.
+
+## FR-21.5
+
+Model backends must be replaceable.
+
+## FR-21.6
+
+Aether must not require a localhost HTTP model server.
+
+## FR-21.7
+
+Embedded or subprocess local inference must be supported.
+
+## FR-21.8
+
+Model output must conform to typed schemas.
+
+## FR-21.9
+
+Model output must be treated as untrusted input.
+
+## FR-21.10
+
+Policy, capability validation, and transaction control must remain deterministic.
+
+## FR-21.11
+
+Users must be able to inspect what context was provided to a model.
+
+## FR-21.12
+
+Credentials and denied files must never be included in model context.
+
+## FR-21.13
+
+Hardware profiles must support low-memory and high-performance devices.
+
+---
+
+# Module 22: Search and Indexing
+
+## FR-22.1
+
+Aether must provide local lexical search.
+
+## FR-22.2
+
+The search index must update incrementally.
+
+## FR-22.3
+
+Filesystem event APIs should be used where available.
+
+## FR-22.4
+
+The index must respect ignore rules.
+
+## FR-22.5
+
+The index must exclude denied paths.
+
+## FR-22.6
+
+The index must support file content, metadata, symbols, and task records.
+
+## FR-22.7
+
+Semantic embeddings may be enabled through an optional local model.
+
+## FR-22.8
+
+Lexical and structural search must remain available without embeddings.
+
+## FR-22.9
+
+Index corruption must be recoverable through rebuild.
+
+## FR-22.10
+
+Index data must remain local.
+
+---
+
+# Module 23: Plugin and Extension Runtime
+
+## FR-23.1
+
+Aether must support extension through capability packs.
+
+## FR-23.2
+
+WebAssembly components should be the preferred third-party plugin format.
+
+## FR-23.3
+
+Plugins must declare:
+
+* Publisher
+* Version
+* Capabilities
+* Permissions
+* Filesystem access
+* Network access
+* Resource limits
+* Input and output schemas
+
+## FR-23.4
+
+Plugin access must be default-deny.
+
+## FR-23.5
+
+Plugins must receive only explicitly preopened directories.
+
+## FR-23.6
+
+Plugins must not inherit host credentials.
+
+## FR-23.7
+
+Plugin packages should support:
+
+* Digital signatures
+* Hash pinning
+* Version lockfiles
+* Revocation records
+* Compatibility declarations
+
+## FR-23.8
+
+Unsigned plugins must require explicit opt-in.
+
+## FR-23.9
+
+Plugin crashes must not crash the supervisor.
+
+## FR-23.10
+
+Native plugins must receive stronger warnings than sandboxed WebAssembly plugins.
+
+---
+
+# Module 24: Auditability and Provenance
+
+## FR-24.1
+
+Every task must generate a local audit record.
+
+## FR-24.2
+
+The audit record must include:
+
+* Task ID
+* Timestamp
+* Original request
+* Normalized intent
+* Assumptions
+* Task graph
+* Selected capabilities
+* Capability versions
+* Executable paths
+* Permission decisions
+* Environment variables provided by name
+* Credential-use events without values
+* Files read
+* Files written
+* Before and after hashes
+* Processes started
+* Commands executed
+* Exit codes
+* Verification results
+* Transaction result
+* Undo strategy
+
+## FR-24.3
+
+Users must be able to run:
+
+```bash
+aeth explain <task-id>
+aeth replay <task-id> --dry-run
+aeth undo <task-id>
+aeth export-audit <task-id>
+aeth verify-journal
+```
+
+## FR-24.4
+
+Audit records must support secret redaction.
+
+## FR-24.5
+
+Audit retention must be configurable.
+
+## FR-24.6
+
+Aether must not transmit audit information externally.
+
+---
+
+# Module 25: Impact Preview
+
+## FR-25.1
+
+Before mutating tasks, Aether must display an impact preview.
+
+## FR-25.2
+
+The preview should include:
+
+* Files read
+* Files created
+* Files modified
+* Files moved
+* Files deleted or quarantined
+* Processes started
+* Processes terminated
+* Services changed
+* Containers affected
+* Database rows affected when estimable
+* Network destinations
+* Credentials requested
+* Estimated disk-space change
+* Estimated runtime
+* Reversibility
+* Risk level
+
+## FR-25.3
+
+High-risk tasks must enumerate exact targets.
+
+## FR-25.4
+
+Users must be able to inspect individual steps before approval.
+
+## FR-25.5
+
+Users must be able to edit or remove proposed steps.
+
+---
+
+# Module 26: Scheduling and Local Automation
+
+## FR-26.1
+
+Aether should support local scheduled workflows.
+
+## FR-26.2
+
+Scheduling must use native platform schedulers or an Aether local daemon.
+
+## FR-26.3
+
+Scheduled tasks must run under predefined policies.
+
+## FR-26.4
+
+Scheduled tasks must not request interactive approval unless configured to pause.
+
+## FR-26.5
+
+Critical capabilities must be forbidden from unattended execution.
+
+## FR-26.6
+
+Scheduled-task logs and results must remain local.
+
+## FR-26.7
+
+Missed schedules and failures must be visible in task history.
+
+---
+
+# 12. Workflow Specification
+
+A canonical workflow may use TOML:
+
+```toml
+schema_version = 1
+name = "organize-downloads"
+description = "Organize files without deleting originals"
+
+[inputs.directory]
+type = "directory"
+required = true
+
+[[steps]]
+id = "scan"
+capability = "filesystem.scan"
+
+[steps.arguments]
+directory = "${inputs.directory}"
+
+[[steps]]
+id = "classify"
+capability = "filesystem.classify"
+depends_on = ["scan"]
+
+[steps.arguments]
+files = "${steps.scan.outputs.files}"
+
+[[steps]]
+id = "preview"
+capability = "user.approval"
+depends_on = ["classify"]
+
+[[steps]]
+id = "move"
+capability = "filesystem.move_batch"
+depends_on = ["preview"]
+foreach = "${steps.classify.outputs.operations}"
+
+[steps.arguments]
+operation = "${item}"
+conflict_policy = "rename"
+preserve_metadata = true
+
+[[steps]]
+id = "verify"
+capability = "filesystem.verify_batch"
+depends_on = ["move"]
+```
+
+Workflow requirements:
+
+* All references must be type checked.
+* Cycles must be rejected unless expressed through supported loops.
+* Required permissions must be calculated before execution.
+* Capability versions may be pinned.
+* Non-idempotent steps must declare recovery behavior.
+* Secrets must use secret references rather than literal values.
+* Workflow imports must be explicit.
+* Workflow execution must produce a task-specific immutable plan.
+
+---
+
+# 13. Internal Task Representation
+
+```json
+{
+  "task_id": "task-01JABCD123",
+  "goal": "Organize Downloads without deleting files",
+  "mode": "assist",
+  "constraints": {
+    "network": "none",
+    "preserve_originals": true,
+    "allow_delete": false
+  },
+  "steps": [
+    {
+      "id": "scan",
+      "capability": "filesystem.scan@1",
+      "arguments": {
+        "directory": "/home/user/Downloads"
+      },
+      "permissions": [
+        "filesystem.read"
+      ],
+      "risk": "low",
+      "idempotent": true
+    },
+    {
+      "id": "move",
+      "capability": "filesystem.move_batch@1",
+      "depends_on": [
+        "scan"
+      ],
+      "permissions": [
+        "filesystem.read",
+        "filesystem.create",
+        "filesystem.move"
+      ],
+      "risk": "medium",
+      "reversibility": "reversible"
+    }
+  ]
+}
+```
+
+---
+
+# 14. Local Storage Architecture
+
+Aether should store local state under a platform-appropriate application-data directory.
+
+Project-local state may use:
+
+```text
+.aether/
+├── config.toml
+├── policy.toml
+├── workflows/
+├── cache/
+├── index/
+└── project.db
+```
+
+User-global state may include:
+
+```text
+aether-data/
+├── aether.db
+├── journals/
+├── quarantine/
+├── audit/
+├── plugins/
+├── models/
+├── workflows/
+├── logs/
+└── cache/
+```
+
+SQLite should be the default store for:
+
+* Task state
+* Workflow metadata
+* Capability metadata
+* Policies
+* Audit indexes
+* Transaction metadata
+* Application discovery
+* Scheduler state
+
+Large append-only logs and content indexes may use specialized files with checksums and versioning.
+
+Storage interfaces must be abstracted to permit future backend changes.
+
+---
+
+# 15. Platform Abstraction
+
+The core must expose platform-independent interfaces such as:
+
+```rust
+trait Platform {
+    fn list_processes(&self) -> Result<Vec<Process>>;
+    fn inspect_port(&self, port: u16) -> Result<Vec<PortOwner>>;
+    fn list_disks(&self) -> Result<Vec<Disk>>;
+    fn list_services(&self) -> Result<Vec<Service>>;
+    fn restart_service(&self, name: &str) -> Result<()>;
+    fn open_path(&self, path: &Path) -> Result<()>;
+    fn spawn_process(&self, request: SpawnRequest) -> Result<ProcessHandle>;
+    fn create_pty(&self, request: PtyRequest) -> Result<PtyHandle>;
+}
+```
+
+Implementations:
+
+* `LinuxPlatform`
+* `WindowsPlatform`
+* `MacOSPlatform`
+
+Capability packs must call platform interfaces rather than generate platform-specific shell commands whenever native support exists.
+
+---
+
+# 16. CLI Examples
+
+```bash
+# Read-only inspection
+aeth ask "What is using the most disk space?"
+
+# Natural-language plan
+aeth plan "Organize my Downloads folder without deleting anything."
+
+# Execute with approval
+aeth do "Convert all PNG files here to WebP and preserve the originals."
+
+# Deterministic command
+aeth process port 3000
+
+# JSON output
+aeth process port 3000 --output json
+
+# Strict offline execution
+aeth --offline do "Analyze this repository."
+
+# Dry run
+aeth file organize ~/Downloads --dry-run
+
+# Workflow execution
+aeth workflow run weekly-cleanup.toml
+
+# Explain a prior task
+aeth explain task-01JABCD123
+
+# Undo a prior task
+aeth undo task-01JABCD123
+
+# Inspect installed capabilities
+aeth capability list
+
+# Inspect policy
+aeth policy show
+
+# Diagnose installation
+aeth doctor
+```
+
+---
+
+# 17. User Experience Requirements
+
+## 17.1 First-run experience
+
+The first run should:
+
+1. Explain local-only operation.
+2. Create local configuration.
+3. Detect supported applications.
+4. Create a default restrictive policy.
+5. Detect hardware for optional local-model recommendations.
+6. Avoid downloading anything automatically.
+7. Offer example read-only commands.
+8. Explain transaction and undo behavior.
+
+## 17.2 Approval interface
+
+Approval prompts must show:
+
+* What will happen
+* Why it is needed
+* Which capabilities are involved
+* Which permissions are requested
+* Exact high-risk targets
+* Whether the task is reversible
+
+Approval options should include:
+
+* Approve once
+* Approve for task
+* Approve for session
+* Modify plan
+* Deny
+* Cancel
+
+## 17.3 Error experience
+
+Errors must state:
+
+* Which step failed
+* The exact capability
+* The local command or adapter involved
+* Exit status
+* Whether any mutation committed
+* Whether rollback succeeded
+* What remains unresolved
+* Safe next actions
+
+## 17.4 Accessibility
+
+The TUI must:
+
+* Work without color
+* Avoid conveying state through color alone
+* Support high-contrast terminal themes
+* Provide plain-text fallback
+* Support screen-reader-friendly CLI output
+* Avoid mouse-only interaction
+
+---
+
+# 18. Non-Functional Requirements
+
+# 18.1 Privacy
+
+## NFR-1.1
+
+No user file, source code, command history, audit record, credential, or model context may be transmitted to an Aether-operated service.
+
+## NFR-1.2
+
+Aether must contain no mandatory telemetry.
+
+## NFR-1.3
+
+Crash reports must remain local unless the user manually exports them.
+
+## NFR-1.4
+
+Local-model operation must not contact cloud inference endpoints.
+
+# 18.2 Performance
+
+## NFR-2.1
+
+CLI startup without a model should target less than 150 milliseconds on supported modern hardware.
+
+## NFR-2.2
+
+Simple deterministic command parsing should target less than 20 milliseconds.
+
+## NFR-2.3
+
+Indexed lexical search should target less than 100 milliseconds for common queries on medium repositories.
+
+## NFR-2.4
+
+Idle background indexing should target less than 1% average CPU usage.
+
+## NFR-2.5
+
+The runtime must stream long-running output.
+
+## NFR-2.6
+
+Performance targets must be measured by workload class rather than promised globally.
+
+# 18.3 Reliability
+
+## NFR-3.1
+
+A worker crash must not corrupt supervisor state.
+
+## NFR-3.2
+
+Committed transactions must survive process restart.
+
+## NFR-3.3
+
+Interrupted transactions must be detectable.
+
+## NFR-3.4
+
+Audit records must be checksummed.
+
+## NFR-3.5
+
+Aether must fail closed when policy state cannot be read or validated.
+
+# 18.4 Portability
+
+## NFR-4.1
+
+The core must compile for:
+
+* Linux x86_64
+* Linux ARM64
+* Windows x86_64
+* macOS Apple Silicon
+* macOS Intel where practical
+
+## NFR-4.2
+
+Platform-specific limitations must be documented.
+
+## NFR-4.3
+
+Identical workflow intent should behave consistently across platforms where equivalent capabilities exist.
+
+# 18.5 Security
+
+## NFR-5.1
+
+All external inputs must be treated as untrusted.
+
+## NFR-5.2
+
+Capability arguments must never be passed through an unrestricted shell unless the shell capability was explicitly selected.
+
+## NFR-5.3
+
+Path, command, environment, archive, plugin, and model-output injection must be tested.
+
+## NFR-5.4
+
+The system must use secure temporary-file creation.
+
+## NFR-5.5
+
+Executable discovery must resist path hijacking.
+
+# 18.6 Maintainability
+
+## NFR-6.1
+
+Core subsystems must expose stable internal interfaces.
+
+## NFR-6.2
+
+Capability packs must be independently testable.
+
+## NFR-6.3
+
+Platform adapters must have contract tests.
+
+## NFR-6.4
+
+Stored formats must be versioned and migratable.
+
+# 18.7 Observability
+
+## NFR-7.1
+
+Users must receive step-level progress.
+
+## NFR-7.2
+
+Resource usage should be visible for long-running tasks.
+
+## NFR-7.3
+
+Debug logs must support redaction.
+
+## NFR-7.4
+
+Machine-readable event streams must be available.
+
+---
+
+# 19. Packaging and Distribution
+
+Aether should support three distribution models.
+
+## 19.1 Core binary
+
+Includes:
+
+* CLI
+* Workflow engine
+* Policy engine
+* Transaction runtime
+* Core filesystem capabilities
+* Platform runtime
+* Application discovery
+
+## 19.2 Platform bundle
+
+Includes:
+
+* Core binary
+* Selected parsers
+* Selected capability packs
+* Optional trusted helper binaries
+* Platform-specific sandbox helpers
+
+## 19.3 Offline capability packs
+
+Users may install signed capability packs from local files.
+
+Aether must not require an online package registry.
+
+## 19.4 Optional model packs
+
+Local models must be separately installable and removable.
+
+The core must remain fully functional without them.
+
+---
+
+# 20. Updates
+
+## 20.1
+
+Aether must not automatically update without user permission.
+
+## 20.2
+
+Offline update packages must be supported.
+
+## 20.3
+
+Updates must be signed and verified.
+
+## 20.4
+
+Capability, workflow, plugin, and storage-schema compatibility must be checked before update.
+
+## 20.5
+
+Users must be able to disable all update checks.
+
+---
+
+# 21. Testing and Evaluation
+
+# 21.1 Unit testing
+
+Required for:
+
+* Parsers
+* Capability validation
+* Policy decisions
+* Risk calculation
+* Task-graph compilation
+* Transaction state
+* Storage serialization
+* Platform abstractions
+
+# 21.2 Integration testing
+
+Required for:
+
+* Filesystem workflows
+* Process execution
+* PTY interaction
+* Worker crashes
+* Application adapters
+* Plugins
+* Local models
+* Workflow recovery
+
+# 21.3 Security testing
+
+Must include:
+
+* Path traversal
+* Symlink escape
+* Junction escape
+* Shell injection
+* Argument injection
+* Malicious filenames
+* Archive traversal
+* Environment leakage
+* Credential leakage
+* Plugin escape
+* Worker compromise
+* Network-policy bypass
+* Executable path hijacking
+* Race conditions
+* Privilege escalation
+* Log injection
+
+# 21.4 Fault injection
+
+Must include:
+
+* Worker killed mid-task
+* Supervisor killed mid-commit
+* Disk becomes full
+* Permission changes mid-operation
+* File changes after planning
+* Corrupted journal
+* Power-loss simulation
+* Failed rollback
+* Partial application output
+* Plugin timeout
+* PTY disconnect
+
+# 21.5 Cross-platform testing
+
+Equivalent behavior must be tested on:
+
+* Windows 11
+* Ubuntu or equivalent Linux
+* Fedora or equivalent Linux
+* macOS Apple Silicon
+* Linux ARM64 where practical
+
+# 21.6 Capability evaluation
+
+Each capability must define:
+
+* Success criteria
+* Failure cases
+* Verification strategy
+* Recovery strategy
+* Security tests
+* Platform tests
+* Performance benchmark
+
+---
+
+# 22. MVP Scope
+
+The first public technical preview should include:
+
+## Core platform
+
+* CLI
+* Supervisor/worker runtime
+* Policy engine
+* Transaction journal
+* Dry-run and impact preview
+* Audit history
+* Workflow engine
+* Application discovery
+* Basic TUI
+* JSON output
+* Strict offline mode
+
+## Capability packs
+
+### Filesystem
+
+* Scan
+* Find
+* Copy
+* Move
+* Rename
+* Hash
+* Duplicate detection
+* Archive
+* Quarantine
+* Undo
+
+### Processes and system
+
+* Process list
+* Port ownership
+* Resource usage
+* Disk usage
+* Managed process execution
+
+### Data
+
+* CSV combine
+* CSV filter
+* Deduplication
+* JSON conversion
+* SQLite read operations
+
+### Media
+
+* Inspect
+* Image conversion
+* Image resizing
+* Video compression through FFmpeg
+* Output verification
+
+### Development
+
+* Git status
+* Git diff
+* Checkpoint
+* Test execution
+* Structured diagnostic summary
+* Repository lexical search
+* Initial Tree-sitter indexing
+
+## Model support
+
+* Optional local intent classifier
+* Optional local planner
+* Typed schema output only
+
+---
+
+# 23. Post-MVP Roadmap
+
+## Phase 2
+
+* Full TUI
+* Workflow scheduler
+* Document pack
+* Container pack
+* Extended database support
+* PTY attach and detach
+* More advanced recovery
+* Signed WASM plugins
+
+## Phase 3
+
+* LSP multiplexer
+* Structural refactoring engine
+* Code property graph
+* Parallel worktree experiments
+* Local semantic retrieval
+* Local speech transcription
+* Local vision model support
+
+## Phase 4
+
+* Team policy bundles
+* Offline enterprise distributions
+* Workflow signing
+* Reproducible task packages
+* Distributed execution across user-owned machines
+* Additional application adapters
+
+---
+
+# 24. Success Metrics
+
+Aether’s success should be measured locally during testing and opt-in studies, not through mandatory product telemetry.
+
+Key metrics include:
+
+1. Percentage of tasks completed without rollback.
+2. Percentage of failed tasks recovered safely.
+3. Percentage of mutating tasks with valid undo.
+4. Median deterministic command startup time.
+5. Median task-planning time.
+6. Search latency by repository size.
+7. Crash-free supervisor sessions.
+8. Policy bypass findings.
+9. Cross-platform workflow consistency.
+10. Rate of incorrect target selection.
+11. Rate of unsupported capability requests.
+12. Average number of approvals required per task.
+13. Local-model plan validation failure rate.
+14. Percentage of workflows successfully resumed after interruption.
+15. User success rate for representative tasks.
+
+---
+
+# 25. Launch Acceptance Criteria
+
+The MVP may be released as a technical preview only when all of the following are true:
+
+1. No known critical path traversal vulnerability exists.
+2. No known secret-leakage vulnerability exists.
+3. Worker crashes cannot corrupt committed journal state.
+4. Incomplete transactions are detected after restart.
+5. File moves and copies support verified undo.
+6. Strict offline mode blocks network activity in tested platform environments.
+7. A local model cannot bypass the capability or policy layer.
+8. JSON output is stable for supported MVP commands.
+9. At least eight representative workflows pass on Windows, Linux, and macOS.
+10. The capability registry can reject invalid arguments.
+11. Application discovery does not rely exclusively on shell path resolution.
+12. High-risk operations require explicit approval.
+13. Critical operations cannot run unattended.
+14. All audit exports redact registered secrets.
+15. The core remains usable without a local model.
+16. No mandatory account, telemetry, or external API key is required.
+
+---
+
+# 26. Representative End-to-End Acceptance Scenarios
+
+## Scenario A: Duplicate-file analysis
+
+Request:
+
+> Find duplicate files in Downloads, but do not delete anything.
+
+Expected behavior:
+
+1. Parse request.
+2. Select read-only duplicate capability.
+3. Request filesystem read permission if necessary.
+4. Hash candidate files.
+5. Group duplicates.
+6. Show recoverable space.
+7. Make no mutations.
+8. Record audit result.
+
+## Scenario B: Downloads organization
+
+Request:
+
+> Organize Downloads by file type, preserve every file, and ask before moving anything.
+
+Expected behavior:
+
+1. Scan directory.
+2. Classify files.
+3. Detect name conflicts.
+4. Generate destination plan.
+5. Show impact preview.
+6. Request approval.
+7. Stage moves.
+8. Commit transaction.
+9. Verify destinations and hashes.
+10. Provide undo command.
+
+## Scenario C: Port diagnosis
+
+Request:
+
+> Find what is using port 3000.
+
+Expected behavior:
+
+1. Select read-only process and network inspection capabilities.
+2. Determine listening process.
+3. Show PID, executable, user, and command when permitted.
+4. Do not terminate anything.
+
+## Scenario D: Media conversion
+
+Request:
+
+> Convert all PNG files in this folder to WebP and keep the originals.
+
+Expected behavior:
+
+1. Discover a trusted image converter.
+2. Enumerate source files.
+3. Estimate output space.
+4. Request write permission.
+5. Convert into staged outputs.
+6. Verify each output.
+7. Commit outputs.
+8. Preserve originals.
+9. Report successes and failures.
+10. Offer undo for created files.
+
+## Scenario E: CSV consolidation
+
+Request:
+
+> Combine these CSV files, remove duplicate rows, and save merged.csv.
+
+Expected behavior:
+
+1. Inspect file schemas.
+2. Report incompatible columns.
+3. Build a typed data workflow.
+4. Generate staged output.
+5. Validate row count and schema.
+6. Commit output.
+7. Preserve source files.
+
+## Scenario F: Development verification
+
+Request:
+
+> Create a checkpoint, run the tests, and summarize failures.
+
+Expected behavior:
+
+1. Verify Git repository.
+2. Record checkpoint.
+3. Discover test command or use supplied command.
+4. Run tests in a worker.
+5. Parse structured diagnostics when available.
+6. Summarize failures.
+7. Make no code changes unless separately requested.
+
+## Scenario G: Repair proposal
+
+Request:
+
+> Fix the missing import causing this Rust build failure.
+
+Expected behavior:
+
+1. Read structured compiler diagnostics.
+2. Identify candidates.
+3. Calculate confidence.
+4. Produce a typed transformation.
+5. Show patch.
+6. Request approval.
+7. Apply staged edit.
+8. Reparse.
+9. Rebuild.
+10. Commit only after verification.
+
+## Scenario H: Crash recovery
+
+Condition:
+
+The worker is terminated during a multi-file operation.
+
+Expected behavior:
+
+1. Supervisor detects worker failure.
+2. Transaction remains uncommitted.
+3. Partial staged files are identified.
+4. Original committed files remain valid.
+5. User receives recovery status.
+6. Task can be retried or rolled back.
+
+---
+
+# 27. Major Risks and Mitigations
+
+## Risk 1: Scope expansion
+
+A universal terminal platform can become too broad.
+
+**Mitigation:** Keep the core small and move domain behavior into capability packs.
+
+## Risk 2: Unsafe model interpretation
+
+A local model may select incorrect targets or actions.
+
+**Mitigation:** Schema-constrained output, deterministic validation, preview, policy checks, and explicit approvals.
+
+## Risk 3: Platform security differences
+
+Windows, Linux, and macOS provide different isolation primitives.
+
+**Mitigation:** Publish platform-specific sandbox levels and fail closed when guarantees are unavailable.
+
+## Risk 4: Transaction complexity
+
+Not all operations are reversible.
+
+**Mitigation:** Classify actions as reversible, compensatable, or irreversible and adjust approval requirements.
+
+## Risk 5: External CLI instability
+
+Installed applications may change flags and output formats.
+
+**Mitigation:** Version-aware adapters and structured output where available.
+
+## Risk 6: Performance overhead
+
+Transactions and sandboxing may slow simple commands.
+
+**Mitigation:** Use risk-based execution paths while retaining validation.
+
+## Risk 7: Plugin supply chain
+
+Third-party extensions may be malicious.
+
+**Mitigation:** WASM sandboxing, signatures, permission manifests, hashes, and default-deny access.
+
+## Risk 8: User overtrust
+
+Users may assume Aether guarantees correctness.
+
+**Mitigation:** Clearly display verification level, assumptions, uncertainty, and irreversible effects.
+
+## Risk 9: Resource-heavy local models
+
+Some machines cannot run large models.
+
+**Mitigation:** Keep models optional and support small classifiers, deterministic grammar, and explicit commands.
+
+## Risk 10: “Single binary” conflict
+
+Advanced integrations may require external language servers and applications.
+
+**Mitigation:** Define the core as a self-contained binary while treating adapters and capability packs as optional local dependencies.
+
+---
+
+# 28. Open Product Decisions
+
+The following decisions should be resolved before implementation freeze:
+
+1. Whether the default workflow format is TOML or JSON.
+2. Whether the TUI ships in the core binary.
+3. Which local model runtime is supported first.
+4. Whether Aether maintains a persistent local daemon.
+5. Whether scheduled tasks use the daemon or native OS schedulers.
+6. Which capability packs are bundled by default.
+7. How offline plugin signatures and revocation are distributed.
+8. How long quarantine and undo records are retained.
+9. Whether project-local policy can weaken global policy.
+10. Which operations are permanently forbidden from unattended execution.
+11. Whether native third-party plugins are supported in version 1.
+12. Whether macOS packaging requires a signed application bundle for stronger sandboxing.
+13. How executable trust is established on first discovery.
+14. Whether shell execution is included in the default installation.
+15. Which language servers, if any, are bundled.
+
+---
+
+# 29. Recommended Rust Workspace
+
+```text
+aether/
+├── Cargo.toml
+├── crates/
+│   ├── aether-cli/
+│   ├── aether-tui/
+│   ├── aether-core/
+│   ├── aether-intent/
+│   ├── aether-workflow/
+│   ├── aether-capabilities/
+│   ├── aether-policy/
+│   ├── aether-risk/
+│   ├── aether-transactions/
+│   ├── aether-storage/
+│   ├── aether-audit/
+│   ├── aether-supervisor/
+│   ├── aether-worker/
+│   ├── aether-sandbox/
+│   ├── aether-pty/
+│   ├── aether-platform/
+│   ├── aether-secrets/
+│   ├── aether-model/
+│   ├── aether-index/
+│   ├── aether-plugin/
+│   ├── aether-scheduler/
+│   └── aether-evals/
+├── capabilities/
+│   ├── filesystem/
+│   ├── system/
+│   ├── data/
+│   ├── media/
+│   ├── documents/
+│   ├── development/
+│   ├── containers/
+│   └── applications/
+├── schemas/
+│   ├── task.schema.json
+│   ├── capability.schema.json
+│   ├── workflow.schema.json
+│   ├── policy.schema.json
+│   └── audit.schema.json
+├── policies/
+│   ├── default.toml
+│   └── strict-offline.toml
+├── tests/
+│   ├── integration/
+│   ├── security/
+│   ├── recovery/
+│   ├── platform/
+│   └── fixtures/
+└── docs/
+```
+
+---
+
+# 30. Glossary
+
+**Capability:** A typed, permission-declared operation that Aether can execute.
+
+**Capability pack:** A collection of related capabilities for a domain such as media or development.
+
+**Task graph:** A serialized graph of executable steps and dependencies.
+
+**Workflow:** A reusable parameterized task definition.
+
+**Supervisor:** The long-lived process responsible for policy, state, UI, transactions, and worker control.
+
+**Worker:** A restricted process responsible for executing task steps.
+
+**Transaction:** A mutation lifecycle that includes preparation, execution, verification, commit, and recovery.
+
+**Compensation:** An operation that attempts to counteract a change that cannot be directly reversed.
+
+**Quarantine:** A protected storage area used instead of immediate file deletion.
+
+**Policy:** Rules defining which capabilities and permissions may be used.
+
+**Risk level:** A calculated classification of potential task impact.
+
+**Local intelligence:** Optional on-device models used for interpretation or summarization.
+
+**Strict offline mode:** An execution mode that denies all network access.
+
+**Local-AI-only mode:** A mode that permits local inference but prohibits cloud inference.
+
+**PTY:** A pseudoterminal used to operate interactive terminal applications.
+
+**Application adapter:** A version-aware integration with an installed local application.
+
+**Audit record:** A local record describing what a task requested, executed, changed, and verified.
+
+---
+
+# 31. Final Product Definition
+
+Project Aether is a universal local terminal orchestration platform.
+
+Its central product contract is:
+
+> Natural language or explicit commands define the user’s intent.
+> Typed capabilities define what the system can do.
+> Policies define what the system may do.
+> Sandboxed workers perform the operation.
+> Transactions make changes recoverable.
+> Verification determines whether the result should be committed.
+> Audit records explain exactly what happened.
+
+The software-development agent is an important Aether capability pack, but it is not the complete product. The universal core must remain independent of source-code assumptions so that the same runtime can safely orchestrate files, processes, data, documents, media, containers, networks, applications, and development tools.

@@ -1,0 +1,17 @@
+maximum_unattended_risk = "low"
+allow_shell_capability = false
+trusted_paths = []
+
+[permissions]
+"filesystem.read" = "allow"
+"filesystem.create" = "ask"
+"filesystem.modify" = "ask"
+"filesystem.move" = "ask"
+"filesystem.delete" = "ask"
+"process.inspect" = "allow"
+"process.spawn" = "ask"
+"network.loopback" = "deny"
+"network.lan" = "deny"
+"network.internet" = "deny"
+"system.elevate" = "deny"
+"credentials.reveal" = "deny"

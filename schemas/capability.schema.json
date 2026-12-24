@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether.local/schemas/capability.schema.json",
+  "type": "object",
+  "required": ["id", "version", "description", "permissions", "platforms"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "description": {"type": "string"},
+    "permissions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "platforms": {"type": "array", "items": {"enum": ["linux", "windows", "macos"]}}
+  },
+  "additionalProperties": false
+}

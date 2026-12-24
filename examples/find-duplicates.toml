@@ -1,0 +1,8 @@
+schema_version = 1
+name = "find-duplicates"
+description = "Find exact duplicate files without modifying anything"
+
+[[steps]]
+id = "duplicates"
+capability = "filesystem.find_duplicates"
+arguments = { directory = "." }
