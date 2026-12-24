@@ -360,11 +360,7 @@ impl Capability for ReadSqlite {
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )?;
         let mut query = connection.prepare(&args.sql)?;
-        let columns = query
-            .column_names()
-            .into_iter()
-            .map(str::to_owned)
-            .collect::<Vec<_>>();
+        let columns = query.column_names().map(str::to_owned).collect::<Vec<_>>();
         let mut rows = query.query([])?;
         let mut values = Vec::new();
         while let Some(row) = rows.next()? {
@@ -1344,8 +1340,8 @@ impl Capability for WriteSqlite {
             rows_affected = rows_affected.saturating_add(transaction.query_row(
                 "SELECT changes()",
                 [],
-                |row| row.get::<_, u64>(0),
-            )?);
+                |row| row.get::<_, i64>(0),
+            )? as u64);
         }
         transaction.commit()?;
         let mut output = StepOutput::empty();

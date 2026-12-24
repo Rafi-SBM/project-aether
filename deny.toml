@@ -1,6 +1,10 @@
 [advisories]
 version = 2
-informational_warnings = ["unmaintained", "unsound"]
+ignore = [
+  # Unmaintained transitive crates with no fixed upgrade available.
+  "RUSTSEC-2026-0543", # chrono unmaintained
+  "RUSTSEC-2024-0449", # unsafe-libyaml unmaintained (via serde_yaml)
+]
 
 [licenses]
 version = 2
@@ -11,6 +15,7 @@ allow = [
   "ISC",
   "MIT",
   "Unicode-DFS-2016",
+  "Unicode-3.0",
   "Zlib",
 ]
 confidence-threshold = 0.8
