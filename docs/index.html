@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Project Aether — transactional local-first runtime</title>
+<meta name="description" content="A deterministic, auditable Rust runtime that runs local workflows under a strict policy with tamper-evident, reversible journals." />
+<style>
+  :root{
+    --bg:#08090b; --panel:#0e1013; --line:#1d2127; --ink:#e7e9ec;
+    --dim:#9aa3ad; --accent:#5fd3bc; --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);padding:72px 0 40px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+  h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:14px 0 10px;font-weight:700}
+  h1 em{color:var(--accent);font-style:normal}
+  .lede{color:var(--dim);font-size:18px;max-width:62ch}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-block;border:1px solid var(--line);background:var(--panel);
+    padding:11px 18px;border-radius:8px;color:var(--ink);font-family:var(--mono);font-size:13px}
+  .btn.p{border-color:var(--accent);color:var(--accent)}
+  .btn:hover{border-color:var(--accent);text-decoration:none}
+  section{padding:46px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:14px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--dim);font-size:14px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    overflow:auto;font-family:var(--mono);font-size:13px;color:#cdd3da}
+  pre .c{color:#6b7580}
+  .note{color:var(--dim);font-size:13px;margin-top:10px}
+  footer{padding:36px 0 72px;color:var(--dim);font-size:13px}
+  ul.plain{list-style:none;padding:0;margin:0}
+  ul.plain li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  ul.plain li:last-child{border:0}
+  code{font-family:var(--mono);background:#14171b;padding:1px 6px;border-radius:5px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Project Aether · Rust capability runtime</div>
+    <h1>Run local workflows you can <em>audit and undo.</em></h1>
+    <p class="lede">A single-crate Rust runtime that executes TOML/JSON workflows under a strictest-wins
+      policy, stages every file mutation into tar quarantine, and records a SHA-256 hash-chained SQLite
+      journal — so any run can be verified, replayed, or rolled back.</p>
+    <div class="row">
+      <a class="btn p" id="dl" href="https://github.com/Rafi-SBM/project-aether/releases/latest">Download the CLI</a>
+      <a class="btn" href="https://github.com/Rafi-SBM/project-aether">Source on GitHub</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Policy-gated</h3><p>Allow / ask / deny rules with strict precedence, canonical path checks, and SHA-256 digest pinning before any executable runs.</p></div>
+      <div class="card"><h3>Transactional</h3><p>File edits stage into tar quarantine snapshots with durable undo, redo, and dry-run replay.</p></div>
+      <div class="card"><h3>Tamper-evident</h3><p>Every step is linked in a fsync'd, hash-chained SQLite WAL journal you can verify after the fact.</p></div>
+      <div class="card"><h3>Isolated workers</h3><p>Steps run through an authenticated, length-prefixed stdio worker — never a shell.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <p class="note">Grab a prebuilt binary for your platform from the
+      <a href="https://github.com/Rafi-SBM/project-aether/releases/latest">latest release</a>,
+      then unpack and run:</p>
+    <pre><span class="c"># macOS (Apple silicon) — adjust the asset name for your platform</span>
+tar -xzf aether-v0.1.0-aarch64-apple-darwin.tar.gz
+cd aether-v0.1.0-aarch64-apple-darwin/bin
+./aeth doctor --strict</pre>
+    <p class="note">Or build from source with a Rust toolchain:</p>
+    <pre>git clone https://github.com/Rafi-SBM/project-aether
+cd project-aether
+cargo build --release
+./target/release/aeth doctor --strict</pre>
+  </section>
+
+  <section>
+    <h2>Quickstart</h2>
+    <pre><span class="c"># inspect the runtime and its trust boundaries</span>
+aeth doctor --strict
+
+<span class="c"># plan a workflow without touching anything</span>
+aeth plan workflow.toml --input target=./data
+
+<span class="c"># run it under policy, with every mutation journaled</span>
+aeth run workflow.toml --input target=./data
+
+<span class="c"># verify the hash-chained journal, then undo the last run</span>
+aeth verify-journal
+aeth task undo &lt;task-id&gt;</pre>
+    <p class="note">Platform-dependent hardening (OS kernel sandboxing, keychain secret delivery, PTY,
+      signed WASM plugins) is tracked openly in <code>docs/PLATFORM_BLOCKERS.md</code>.</p>
+  </section>
+
+  <section>
+    <h2>At a glance</h2>
+    <ul class="plain">
+      <li>Single-crate Rust · <code>aeth</code> CLI + isolated <code>aeth-worker</code></li>
+      <li>SQLite WAL hash-chained journal · tar quarantine undo/redo</li>
+      <li>Cross-platform binaries: Linux, macOS (Intel &amp; Apple silicon), Windows</li>
+      <li>Apache-2.0 licensed · reproducible, deterministic test suite</li>
+    </ul>
+  </section>
+
+  <footer class="wrap">
+    Built by <a href="https://github.com/Rafi-SBM">Rafi-SBM</a> ·
+    <a href="https://github.com/Rafi-SBM/project-aether">github.com/Rafi-SBM/project-aether</a>
+  </footer>
+</div>
+</body>
+</html>
