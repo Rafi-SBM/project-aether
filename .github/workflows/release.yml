@@ -17,16 +17,12 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            archive: tar.gz
           - os: macos-latest
             target: aarch64-apple-darwin
-            archive: tar.gz
           - os: macos-latest
             target: x86_64-apple-darwin
-            archive: tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            archive: zip
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -35,36 +31,26 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build release
         run: cargo build --release --locked --target ${{ matrix.target }}
-      - name: Package (unix)
-        if: matrix.archive == 'tar.gz'
+      - name: Package
         shell: bash
         run: |
           set -euo pipefail
           name="aether-${GITHUB_REF_NAME}-${{ matrix.target }}"
-          stage="$name"
-          mkdir -p "$stage/bin" "$stage/schemas"
+          ext=""
+          case "${{ matrix.target }}" in *windows*) ext=".exe";; esac
+          mkdir -p "$name/bin" "$name/schemas"
           for b in aeth aeth-worker aether; do
-            cp "target/${{ matrix.target }}/release/$b" "$stage/bin/"
+            cp "target/${{ matrix.target }}/release/$b$ext" "$name/bin/"
           done
-          cp schemas/workflow.schema.json schemas/capability.schema.json "$stage/schemas/" 2>/dev/null || true
-          cp README.md LICENSE "$stage/" 2>/dev/null || true
-          ( cd "$stage" && find . -type f -exec shasum -a 256 {} \; > SHA256SUMS )
-          tar -czf "$name.tar.gz" "$stage"
+          cp schemas/workflow.schema.json schemas/capability.schema.json "$name/schemas/" 2>/dev/null || true
+          cp README.md LICENSE "$name/" 2>/dev/null || true
+          if command -v sha256sum >/dev/null 2>&1; then
+            ( cd "$name" && find . -type f -exec sha256sum {} \; > SHA256SUMS )
+          else
+            ( cd "$name" && find . -type f -exec shasum -a 256 {} \; > SHA256SUMS )
+          fi
+          tar -czf "$name.tar.gz" "$name"
           echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
-      - name: Package (windows)
-        if: matrix.archive == 'zip'
-        shell: pwsh
-        run: |
-          $name = "aether-$env:GITHUB_REF_NAME-${{ matrix.target }}"
-          New-Item -ItemType Directory -Force -Path "$name/bin","$name/schemas" | Out-Null
-          foreach ($b in "aeth","aeth-worker","aether") {
-            Copy-Item "target/${{ matrix.target }}/release/$b.exe" "$name/bin/"
-          }
-          Copy-Item schemas/workflow.schema.json,schemas/capability.schema.json "$name/schemas/" -ErrorAction SilentlyContinue
-          Copy-Item README.md,LICENSE "$name/" -ErrorAction SilentlyContinue
-          Get-ChildItem -Recurse -File "$name" | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path)" } | Out-File "$name/SHA256SUMS" -Encoding ascii
-          Compress-Archive -Path "$name" -DestinationPath "$name.zip"
-          "ASSET=$name.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding ascii
       - name: Upload to release
         uses: softprops/action-gh-release@v2
         with:
