@@ -121,13 +121,19 @@ mod tests {
     use tempfile::tempdir;
 
     fn manifest() -> PluginManifest {
+        // temp_dir() is an absolute path on every platform (unlike a hard-coded "/tmp/...",
+        // which is not absolute on Windows and fails preopened-directory validation).
+        let preopened = std::env::temp_dir()
+            .join("aether-plugin-example")
+            .to_string_lossy()
+            .into_owned();
         PluginManifest {
             id: "example.plugin".into(),
             version: "1.0.0".into(),
             publisher: "Aether".into(),
             capabilities: vec!["example.read".into()],
             permissions: vec!["filesystem.read".into()],
-            preopened_directories: vec!["/tmp/example".into()],
+            preopened_directories: vec![preopened],
             network_hosts: vec!["example.test".into()],
         }
     }

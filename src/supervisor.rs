@@ -745,19 +745,17 @@ async fn execute_process_worker(
     } else {
         "aeth-worker"
     };
-    let worker_dir = current
+    // Resolve the sibling worker binary. In a normal install or `cargo run` it sits next
+    // to the current executable; under `cargo test` the test binary runs from a nested
+    // build output directory, so walk up the ancestors until the worker is found.
+    let fallback_dir = current
         .parent()
         .unwrap_or_else(|| std::path::Path::new("."));
-    let worker = worker_dir.join(worker_name);
-    let worker = if worker.exists() {
-        worker
-    } else {
-        worker_dir
-            .parent()
-            .map(|parent| parent.join(worker_name))
-            .filter(|candidate| candidate.exists())
-            .unwrap_or(worker)
-    };
+    let worker = current
+        .ancestors()
+        .map(|ancestor| ancestor.join(worker_name))
+        .find(|candidate| candidate.is_file())
+        .unwrap_or_else(|| fallback_dir.join(worker_name));
     if !worker.exists() {
         bail!("worker executable not found at {}", worker.display());
     }
